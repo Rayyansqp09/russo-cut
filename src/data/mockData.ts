@@ -9,7 +9,13 @@ export const campaignData = {
   countriesRepresented: null as number | null,
 }
 
-export const supporters = []
+export type Supporter = {
+  id: number
+  name: string
+  country: string
+}
+
+export const supporters: Supporter[] = []
 
 export const newsItems = [
   {

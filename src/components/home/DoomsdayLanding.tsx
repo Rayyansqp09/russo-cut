@@ -332,7 +332,10 @@ export default function DoomsdayLanding({
             /^[A-Z]{2}$/.test(row.country_code) &&
             Number.isFinite(row.signature_count),
         )
-        .sort((a, b) => b.signature_count - a.signature_count)
+        .sort(
+          (a: CountryCount, b: CountryCount) =>
+            b.signature_count - a.signature_count
+        )
 
       setCountryCounts(parsed)
       setCountryCountUnavailable(false)
