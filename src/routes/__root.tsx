@@ -14,6 +14,10 @@ export const Route = createRootRoute({
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { name: 'theme-color', content: '#07110d' },
+      {
+        name: 'google-site-verification',
+        content: 'txvEgY-VMVJ8Wg7qAsG8HreGSG14vTgFPBFfdzcoYeY',
+      },
 
       // SEO
       {
@@ -94,6 +98,21 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
     <html lang="en">
       <head>
         <HeadContent />
+
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-MT852G5W"
+        />
+
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+      `,
+          }}
+        />
       </head>
       <body>
         {children}
