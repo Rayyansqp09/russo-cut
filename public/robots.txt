@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://releasetherussocut.vercel.app/sitemap.xml
