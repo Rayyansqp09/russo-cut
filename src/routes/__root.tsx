@@ -18,6 +18,10 @@ export const Route = createRootRoute({
         name: 'google-site-verification',
         content: 'txvEgY-VMVJ8Wg7qAsG8HreGSG14vTgFPBFfdzcoYeY',
       },
+      {
+        name: 'google-site-verification',
+        content: 'txvEgY-VMVJ8Wg7qAsG8HreGSG14vTgFPBFfdzcoYeY',
+      },
 
       // SEO
       {
