@@ -34,6 +34,7 @@ type CountryCount = {
 }
 
 const milestones = [1_000, 10_000, 50_000, 100_000, 250_000, 500_000]
+const LAUNCH_BASELINE = 372
 
 const polls: PollDefinition[] = [
   {
@@ -161,44 +162,56 @@ async function createCampaignShareImage(): Promise<File> {
 
   ctx.textAlign = 'center'
 
-  ctx.fillStyle = '#72e9ad'
-  ctx.font = 'bold 25px Arial'
-  ctx.fillText('AN INDEPENDENT FAN CAMPAIGN', 540, 240)
+  // Campaign heading
+  ctx.fillStyle = '#80e8ae';
+  ctx.font = 'bold 25px Arial';
+  ctx.fillText('AN INDEPENDENT FAN CAMPAIGN', 540, 240);
 
-  ctx.fillStyle = '#ffffff'
-  ctx.font = 'bold 76px Arial'
-  ctx.fillText('I STAND WITH', 540, 550)
+  // Main statement
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 100px Arial';
+  ctx.fillText('I SIGNED.', 540, 600);
 
-  ctx.fillStyle = '#63e6a0'
-  ctx.font = 'bold 82px Arial'
-  ctx.fillText('THE RELEASE OF', 540, 680)
-  ctx.fillText('THE RUSSO CUT.', 540, 790)
+  ctx.fillStyle = '#80e8ae';
+  ctx.font = 'bold 68px Arial';
+  ctx.fillText('I\'VE SIGNED', 540, 770);
+  ctx.fillText('HAVE YOU?.', 540, 870);
 
-  ctx.fillStyle = '#ffffff'
-  ctx.font = 'bold 43px Arial'
-  ctx.fillText('VIVA AVENGERS:', 540, 1030)
-  ctx.fillText('DOOMSDAY!', 540, 1095)
+  // Personal statement
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 35px Arial';
+  ctx.fillText('MY VOICE. MY SIGNATURE.', 540, 1080);
+  ctx.fillText('MY DEMAND.', 540, 1140);
 
-  ctx.fillStyle = '#63e6a0'
-  ctx.font = 'bold 38px Arial'
-  ctx.fillText('#ReleaseTheRussoCut', 540, 1390)
+  // Supporter name
+  if (name) {
+    ctx.fillStyle = '#b9f5d2';
+    ctx.font = '32px Arial';
+    ctx.fillText(`SIGNED BY ${name.toUpperCase()}`, 540, 1330);
+  }
 
-  ctx.fillStyle = '#ffffff'
-  ctx.font = 'bold 28px Arial'
-  ctx.fillText('ONE FAN. ONE VOICE. ONE MOVEMENT.', 540, 1540)
+  // Campaign hashtag
+  ctx.fillStyle = '#80e8ae';
+  ctx.font = 'bold 42px Arial';
+  ctx.fillText('#ReleaseTheRussoCut', 540, 1510);
 
-  ctx.fillStyle = '#b9f5d2'
-  ctx.font = '25px Arial'
+  // Footer
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 28px Arial';
+  ctx.fillText('ONE FAN. ONE VOICE. ONE MOVEMENT.', 540, 1650);
+
+  ctx.fillStyle = '#b9f5d2';
+  ctx.font = '25px Arial';
   ctx.fillText(
     'THE COMPLETE VISION DESERVES TO BE SEEN.',
     540,
-    1640
-  )
+    1740
+  );
 
-  ctx.fillStyle = '#72e9ad'
-  ctx.font = 'bold 22px Arial'
-  ctx.fillText('THE DOOMSDAY PROJECT', 540, 1780)
-
+  ctx.fillStyle = '#80e8ae';
+  ctx.font = 'bold 22px Arial';
+  ctx.fillText('#ReleaseTheRussoCut', 540, 1830);
+  
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((result) => {
       if (result) {
@@ -261,6 +274,8 @@ export default function DoomsdayLanding({
 }: DoomsdayLandingProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [signatureCount, setSignatureCount] = useState<number | null>(null)
+  const displayedCount =
+    signatureCount === null ? null : signatureCount + LAUNCH_BASELINE
   const [countUnavailable, setCountUnavailable] = useState(false)
   const [countryCounts, setCountryCounts] = useState<CountryCount[]>([])
   const [countryCountUnavailable, setCountryCountUnavailable] = useState(false)
@@ -696,8 +711,11 @@ export default function DoomsdayLanding({
             <div className="dc-eyebrow"><span className="dc-live-dot" /> #ReleaseTheRussoCut</div>
             <h1 id="dc-hero-title">RELEASE THE<br /><span>DOOMSDAY RUSSO CUT.</span></h1>
             <p className="dc-hero-lead">We deserve to see the full vision of Avengers: Doomsday.</p>
+
             <p className="dc-hero-copy">
-              We deserve to see the complete vision of Avengers: Doomsday. We want the full 3-hour director's cut released. It's time to make our voices heard and show Marvel Studios and Disney just how much this means to us. Let's make it happen.</p>
+              We believe we deserve to see the complete vision of <em>Avengers: Doomsday</em>. After waiting years for this film, many of us left the theatre feeling that the movie was rushed and that there was so much more left to see.
+              We want the full three-hour version envisioned by the Russo Brothers. We're asking Marvel and Disney to release the complete cut and give fans the opportunity to experience the film as the directors intended. It's time to make our voices heard. Together, let's demand the 'Russo Cut'.
+            </p>
             <div className="dc-hero-actions">
               <button type="button" className="dc-button" onClick={onOpenPetition}>SIGN THE PETITION <span aria-hidden="true">↗</span></button>
               <a className="dc-button dc-button-ghost" href="#files">EXPLORE THE MOVEMENT <span aria-hidden="true">↓</span></a>
@@ -705,7 +723,7 @@ export default function DoomsdayLanding({
 
             <div className="dc-hero-count" aria-live="polite">
               <div className="dc-eyebrow">GLOBAL SUPPORTERS</div>
-              <strong>{signatureCount === null ? '—' : formatNumber(signatureCount)}</strong>
+              <strong>{displayedCount === null ? '—' : formatNumber(displayedCount)}</strong>
               <span>
                 {signatureCount !== null
                   ? 'Verified signatures.'
@@ -722,7 +740,7 @@ export default function DoomsdayLanding({
           <div className="dc-shell">
             <div className="dc-eyebrow">CURRENTLY STANDING TOGETHER</div>
             <h2 id="dc-progress-title">
-              {signatureCount === null ? '—' : formatNumber(signatureCount)} <span>VERIFIED SUPPORTERS</span>
+              {displayedCount === null ? '—' : formatNumber(displayedCount)} <span>VERIFIED SUPPORTERS</span>
             </h2>
             <div
               className="dc-progress-track"
@@ -797,9 +815,7 @@ export default function DoomsdayLanding({
 
               <div className="dc-global-stat">
                 <strong>
-                  {signatureCount === null
-                    ? '—'
-                    : formatNumber(signatureCount)}
+                  {displayedCount === null ? '—' : formatNumber(displayedCount)}
                 </strong>
                 <span>TOTAL VERIFIED SIGNATURES</span>
               </div>
@@ -1116,6 +1132,8 @@ export default function DoomsdayLanding({
             <div className="dc-eyebrow">WHY WE WANT THE RUSSO CUT</div>
             <h2>WE DESERVE TO SEE <span>THE FULL VISION.</span></h2>
 
+            <p>This is a fan-led campaign, created by Marvel fans, We're bringing Marvel fans together through this petition to send one message to Marvel Studios and Disney: we want the Russo Cut of Avengers: Doomsday. We're collecting signatures from fans who believe we deserve the opportunity to experience the complete vision of the Russo Brothers.</p>
+
             <p>
               We're not saying <em>Avengers: Doomsday</em> is a bad movie. It gave us plenty of incredible moments, but something still felt missing. The rushed storytelling, important developments happening off-screen, and scenes that never made it into the theatrical release left us wondering how much more there was to this story.
             </p>
@@ -1139,7 +1157,7 @@ export default function DoomsdayLanding({
           <div className="dc-eyebrow">SIGN. SHARE. STAND TOGETHER.</div>
           <h2>THE MOVEMENT DOESN'T END HERE.</h2>
           <p>Do you believe we deserve to see Avengers: Doomsday the way the directors intended it to be seen? If you do, stand with us. Add your voice to the movement. Let's make it happen.</p>
-          <div className="dc-final-count">{signatureCount === null ? '—' : formatNumber(signatureCount)}</div>
+          <div className="dc-final-count">{displayedCount === null ? '—' : formatNumber(displayedCount)}</div>
           <button className="dc-button" type="button" onClick={onOpenPetition}>SIGN THE PETITION NOW ↗</button>
         </section>
       </main>
@@ -1158,10 +1176,10 @@ export default function DoomsdayLanding({
         <nav aria-label="Footer navigation">
           <a href="#home">Home</a>
           <a href="#sign" onClick={closeMenu}>Sign the Petition</a>
-          <a href="#files">The Doomsday Files</a>
+          <a href="#files">What is #ReleaseTheRussoCut?</a>
           <a href="#voices">Fan Voices</a>
           <a href="#about">About the Movement</a>
-          <a href="#privacy">Privacy Notice</a>
+          <a href="/privacy">Privacy Notice</a>
         </nav>
         <p className="dc-footer-notice">Petition email addresses are never displayed publicly or shared. This is an independent, unofficial fan campaign. It is not affiliated with, endorsed by, or connected to Marvel Studios, the Russo brothers, or any other film rights holder.</p>
         <small>© {new Date().getFullYear()} #ReleaseTheRussoCut</small>

@@ -46,12 +46,35 @@ export default function PetitionSuccessModal({
         const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('Canvas unavailable');
 
-        const gradient = ctx.createLinearGradient(0, 0, 1080, 1920);
-        gradient.addColorStop(0, '#07130f');
-        gradient.addColorStop(0.5, '#102d20');
-        gradient.addColorStop(1, '#030806');
+        // Load the hardcoded campaign background
+        const backgroundImage = new Image();
+        backgroundImage.src = '/images/doom-1.jpg';
 
-        ctx.fillStyle = gradient;
+        await new Promise<void>((resolve, reject) => {
+          backgroundImage.onload = () => resolve();
+          backgroundImage.onerror = () =>
+            reject(new Error('Background image failed to load'));
+        });
+
+        // Draw image using cover sizing
+        const scale = Math.max(
+          1080 / backgroundImage.width,
+          1920 / backgroundImage.height
+        );
+
+        const width = backgroundImage.width * scale;
+        const height = backgroundImage.height * scale;
+
+        ctx.drawImage(
+          backgroundImage,
+          (1080 - width) / 2,
+          (1920 - height) / 2,
+          width,
+          height
+        );
+
+        // Dark overlay to keep text readable
+        ctx.fillStyle = 'rgba(5, 20, 12, 0.58)';
         ctx.fillRect(0, 0, 1080, 1920);
 
         // Decorative border
@@ -76,49 +99,55 @@ export default function PetitionSuccessModal({
 
         ctx.textAlign = 'center';
 
-        ctx.fillStyle = '#72e9ad';
+        // Campaign heading
+        ctx.fillStyle = '#80e8ae';
         ctx.font = 'bold 25px Arial';
         ctx.fillText('AN INDEPENDENT FAN CAMPAIGN', 540, 240);
 
+        // Main statement
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 76px Arial';
-        ctx.fillText('I STAND WITH', 540, 550);
+        ctx.font = 'bold 100px Arial';
+        ctx.fillText('I SIGNED.', 540, 600);
 
-        ctx.fillStyle = '#63e6a0';
-        ctx.font = 'bold 82px Arial';
-        ctx.fillText('THE RELEASE OF', 540, 680);
-        ctx.fillText('THE RUSSO CUT.', 540, 790);
+        ctx.fillStyle = '#80e8ae';
+        ctx.font = 'bold 68px Arial';
+        ctx.fillText('I STAND WITH', 540, 770);
+        ctx.fillText('THE RUSSO CUT.', 540, 870);
 
+        // Personal statement
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 43px Arial';
-        ctx.fillText('VIVA AVENGERS:', 540, 1030);
-        ctx.fillText('DOOMSDAY!', 540, 1095);
+        ctx.font = 'bold 35px Arial';
+        ctx.fillText('MY VOICE. MY SIGNATURE.', 540, 1080);
+        ctx.fillText('MY DEMAND.', 540, 1140);
 
+        // Supporter name
         if (name) {
           ctx.fillStyle = '#b9f5d2';
           ctx.font = '32px Arial';
-          ctx.fillText(`SIGNED BY ${name.toUpperCase()}`, 540, 1280);
+          ctx.fillText(`SIGNED BY ${name.toUpperCase()}`, 540, 1330);
         }
 
-        ctx.fillStyle = '#63e6a0';
-        ctx.font = 'bold 38px Arial';
-        ctx.fillText('#ReleaseTheRussoCut', 540, 1450);
+        // Campaign hashtag
+        ctx.fillStyle = '#80e8ae';
+        ctx.font = 'bold 42px Arial';
+        ctx.fillText('#ReleaseTheRussoCut', 540, 1510);
 
+        // Footer
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 28px Arial';
-        ctx.fillText('ONE FAN. ONE VOICE. ONE MOVEMENT.', 540, 1600);
+        ctx.fillText('ONE FAN. ONE VOICE. ONE MOVEMENT.', 540, 1650);
 
         ctx.fillStyle = '#b9f5d2';
         ctx.font = '25px Arial';
         ctx.fillText(
           'THE COMPLETE VISION DESERVES TO BE SEEN.',
           540,
-          1690
+          1740
         );
 
-        ctx.fillStyle = '#72e9ad';
+        ctx.fillStyle = '#80e8ae';
         ctx.font = 'bold 22px Arial';
-        ctx.fillText('THE DOOMSDAY PROJECT', 540, 1790);
+        ctx.fillText('THE DOOMSDAY PROJECT', 540, 1830);
 
         const blob = await new Promise<Blob>((resolve, reject) => {
           canvas.toBlob((result) => {
@@ -256,113 +285,134 @@ export default function PetitionSuccessModal({
     window.open(`https://wa.me/?text=${message}`, '_blank');
   }
 
+
   return (
     <div
-      className="dc-success-overlay"
+      className="dc-confirmation-overlay"
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) onClose()
       }}
     >
       <div
-        className="dc-success-dialog"
+        className="dc-confirmation-dialog"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="dc-success-title"
+        aria-labelledby="dc-confirmation-title"
       >
         <button
-          className="dc-success-close"
+          className="dc-confirmation-close"
           onClick={onClose}
           aria-label="Close"
         >
           ×
         </button>
 
-        <div className="dc-success-check">
-          {isNewSignature ? '✓' : '♥'}
+        <div className="dc-confirmation-brand">
+          #ReleaseTheRussoCut
         </div>
 
-        <p className="dc-success-eyebrow">
-          THE DOOMSDAY PROJECT
-        </p>
+        <div className="dc-confirmation-icon">
+          <span>✓</span>
+        </div>
 
-        <h2 id="dc-success-title">
+        <div className="dc-confirmation-status">
+          <span className="dc-confirmation-status-dot" />
+          {isNewSignature ? 'SIGNATURE CONFIRMED' : 'ALREADY A SUPPORTER'}
+        </div>
+
+        <h2 id="dc-confirmation-title">
           {isNewSignature
-            ? 'YOUR VOICE HAS BEEN COUNTED!'
-            : 'YOU ALREADY SIGNED!'}
+            ? <>I'VE SIGNED.<br /><span>HAVE YOU?</span></>
+            : <>YOU'RE ALREADY<br /><span>WITH US.</span></>}
         </h2>
 
-        <p className="dc-success-copy">
-          {isNewSignature
-            ? 'Thank you for standing with the movement. Every signature makes our collective voice stronger.'
-            : 'You are already part of this movement. Thank you for supporting the campaign.'}
+        <p className="dc-confirmation-subtitle">
+          YOUR VOICE MATTERS.
         </p>
 
-        <div className="dc-share-card-wrap">
-          {loading ? (
-            <div className="dc-share-card-loading">
-              Creating your campaign card...
-            </div>
-          ) : cardUrl ? (
-            <img
-              src={cardUrl}
-              alt="Release the Russo Cut campaign story card"
-              className="dc-share-card-preview"
-            />
-          ) : (
-            <div className="dc-share-card-loading">
-              Share card could not be generated.
-            </div>
-          )}
+        <p className="dc-confirmation-copy">
+          {isNewSignature
+            ? "I've added my signature to the movement. I stand with every fan who believes the complete vision of Avengers: Doomsday deserves to be seen."
+            : "I've already signed the petition, and my support still stands. I believe the complete vision of Avengers: Doomsday deserves to be seen."}
+        </p>
+
+        <div className="dc-confirmation-card">
+          <div className="dc-confirmation-card-top">
+            <span>AN INDEPENDENT FAN CAMPAIGN</span>
+            <span>✦</span>
+          </div>
+
+          <div className="dc-confirmation-card-message">
+            <span>I STAND WITH</span>
+            <strong>Release The Russo Cut</strong>
+          </div>
+
+          <div className="dc-confirmation-card-bottom">
+            <strong>#ReleaseTheRussoCut</strong>
+            <span>Your voice matters. Join the movement. Add your signature</span>
+          </div>
         </div>
 
-        <div className="dc-success-actions">
+        <div className="dc-confirmation-share-heading">
+          SPREAD THE MESSAGE
+        </div>
+
+        <div className="dc-confirmation-actions">
           <button
-            className="dc-success-primary"
+            className="dc-confirmation-primary"
             onClick={shareCard}
             disabled={!cardUrl || sharing}
           >
-            {sharing ? 'PLEASE WAIT...' : 'SHARE MY CARD'}
+            {sharing ? 'PLEASE WAIT...' : '↗  SHARE'}
           </button>
 
-          <button
-            className="dc-success-secondary"
+          {/* <button
+            className="dc-confirmation-secondary"
             onClick={shareWhatsApp}
             disabled={!cardUrl}
           >
-            SHARE ON WHATSAPP
-          </button>
+            SHARE WITH YOUR COMMUNITY
+          </button> */}
 
           <button
-            className="dc-success-secondary"
-            onClick={shareCard}
-            disabled={!cardUrl || sharing}
-          >
-            SHARE TO INSTAGRAM / OTHER APPS
-          </button>
-
-          <button
-            className="dc-success-download"
+            className="dc-confirmation-secondary"
             onClick={downloadCard}
             disabled={!cardUrl}
           >
-            ↓ DOWNLOAD IMAGE
+            ↓  DOWNLOAD MY CAMPAIGN CARD
           </button>
         </div>
 
+        {loading && (
+          <p className="dc-confirmation-notice">
+            Preparing your personalised campaign card...
+          </p>
+        )}
+
+        {!loading && !cardUrl && (
+          <p className="dc-confirmation-notice">
+            Your campaign card could not be generated. You can still continue to the campaign.
+          </p>
+        )}
+
         {notice && (
-          <p className="dc-success-notice" role="status">
+          <p className="dc-confirmation-notice" role="status">
             {notice}
           </p>
         )}
 
-        <p className="dc-success-hint">
-          Share your support. Help the movement reach more fans.
+        <p className="dc-confirmation-hint">
+          Your voice can inspire another fan to join.
         </p>
 
-        <button className="dc-success-done" onClick={onClose}>
-          CONTINUE TO CAMPAIGN
+        <button
+          className="dc-confirmation-done"
+          onClick={onClose}
+        >
+          KEEP THE MOVEMENT GOING <span>→</span>
         </button>
       </div>
     </div>
-  );
+  )
+    ;
 }
